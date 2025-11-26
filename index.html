@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>오늘의 포춘쿠키</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-image: url("plaid-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .overlay {
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 32px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+      padding: 28px 24px 32px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #4b1738;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #7b3f72;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .cookie-area {
+      position: relative;
+      margin: 8px auto 18px;
+      width: 180px;
+      height: 160px;
+      cursor: pointer;
+    }
+
+    .cookie-area::before {
+      content: "";
+      position: absolute;
+      inset: 55% 8% 0;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 50% 0%,
+        rgba(0, 0, 0, 0.18),
+        transparent 60%
+      );
+      opacity: 0.2;
+      transform: translateY(10px);
+    }
+
+    .cookie-wrapper {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .cookie-emoji {
+      position: absolute;
+      font-size: 80px;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+      transition: transform 0.45s ease;
+    }
+
+    .cookie-emoji.left {
+      transform-origin: center right;
+    }
+
+    .cookie-emoji.right {
+      transform-origin: center left;
+    }
+
+    /* 종이(포춘) */
+    .paper {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      transform: translate(-50%, 30%) scale(0.9);
+      transform-origin: center;
+      width: 220px;
+      background: #fffef7;
+      border-radius: 10px;
+      padding: 10px 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transition:
+        transform 0.55s cubic-bezier(0.25, 0.9, 0.3, 1.2),
+        opacity 0.4s ease;
+      z-index: 0;
+    }
+
+    .paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image: linear-gradient(
+        120deg,
+        rgba(0, 0, 0, 0.04),
+        transparent 40%,
+        rgba(255, 255, 255, 0.7)
+      );
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    .paper-text {
+      position: relative;
+      font-size: 14px;
+      color: #4b1738;
+      line-height: 1.5;
+      word-break: keep-all;
+      z-index: 1;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #a35a93;
+      margin-top: 4px;
+    }
+
+    .again {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #b06cb9;
+    }
+
+    /* 다시 뽑기 버튼 */
+    .reroll-btn {
+      margin-top: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f6e9ff, #f7d4ff);
+      color: #5a254f;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .reroll-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 열렸을 때 애니메이션 상태 */
+    .cookie-area.open .paper {
+      opacity: 1;
+      transform: translate(-50%, -40%) scale(1);
+    }
+
+    .cookie-area.open .cookie-emoji.left {
+      transform: translateX(-40px) rotate(-18deg);
+    }
+
+    .cookie-area.open .cookie-emoji.right {
+      transform: translateX(40px) rotate(18deg);
+    }
+
+    /* 모바일 대응 */
+    @media (max-width: 480px) {
+      .card {
+        border-radius: 26px;
+        padding: 24px 18px 26px;
+      }
+      .title {
+        font-size: 24px;
+      }
+      .cookie-area {
+        width: 160px;
+        height: 150px;
+      }
+      .paper {
+        width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <div class="card">
+      <h1 class="title">오늘의 포춘쿠키</h1>
+      <p class="subtitle">포춘쿠키를 눌러 오늘의 메시지를 뽑아봐!</p>
+
+      <div class="cookie-area" id="cookieArea">
+        <div class="cookie-wrapper">
+          <span class="cookie-emoji left">🥠</span>
+          <span class="cookie-emoji right">🥠</span>
+        </div>
+
+        <div class="paper" id="paper">
+          <p class="paper-text" id="fortuneText">
+            포춘쿠키를 눌러 오늘의 첫 번째 포춘을 뽑아봐! ✨
+          </p>
+        </div>
+      </div>
+
+      <p class="again">쿠키를 클릭하면 반으로 갈라지면서 포춘이 나타나요 ✨</p>
+
+      <button class="reroll-btn" id="rerollBtn">다시 뽑기 🔁</button>
+    </div>
+  </div>
+
+  <script>
+    const fortunes = [
+      /* 🌿 힐링 10개 */
+      "오늘은 조금 천천히 가도 괜찮아요. 당신의 속도가 정답이에요 🌿",
+      "지금의 고민은 곧 흩어지고 더 나은 길이 열릴 거예요.",
+      "완벽하지 않아도 괜찮아요. 오늘의 당신도 충분히 멋져요.",
+      "한 걸음씩만 내디뎌도 충분히 멀리 갑니다 🌙",
+      "당신의 진심은 분명히 빛을 내고 있어요.",
+      "불안한 마음이 오늘은 조금 더 가벼워질 거예요.",
+      "잠깐 쉬어가도 돼요. 쉬는 것도 속도의 일부예요.",
+      "당신이 해낸 작은 노력들이 쌓여 큰 힘이 될 거예요.",
+      "오늘은 뜻밖의 따뜻함을 마주하게 될 거예요.",
+      "당신의 하루를 더 좋게 만들 작은 기적이 찾아와요 ✨",
+
+      /* 💕 연애 10개 */
+      "오늘 당신의 매력은 평소보다 더 빛나요. 누군가 반할지도 몰라요 💕",
+      "그 사람도 사실 당신 생각 많이 하고 있어요.",
+      "설레는 연락이 ‘띠용’ 하고 도착할지도…? 📱✨",
+      "오늘은 솔직한 말 한마디가 관계를 더 깊게 만들어줘요.",
+      "상대도 당신의 미소를 기다리고 있어요.",
+      "새로운 인연이 당신 주변을 맴돌고 있어요.",
+      "당신의 다정함은 상대에게 치트키예요 💗",
+      "당신이 보낸 메시지 하나가 누군가의 하루를 밝힙니다.",
+      "연락 늦은 이유? 예쁘게 답장하려 고민 중일 확률 높아요 🤭",
+      "오늘은 마음이 통하는 순간이 생길 확률 높음 💘",
+
+      /* 😂 MZ 밈 10개 */
+      "오늘 운세: 개추 ㅋㅋ 👍",
+      "당신 오늘 바이브: ‘됨됨됨됨됨’ 되는 날입니다.",
+      "오늘 현타? 올 듯 말 듯 하지만 결국 행복함 ㅋㅋ",
+      "예상치 못한 포인트에서 현웃 터질 예정임 🤣",
+      "당신 오늘 약간 핵인싸 바이브… 조심해라 ⭐",
+      "오늘의 기운: 띠용 +20",
+      "카페 가면 음료 맛 2배로 맛있어지는 날 ☕",
+      "오늘 옷 잘 입고 나가면 ‘저 사람 누구임?’ 소리 들림.",
+      "지금 물 한 잔 마시면 운 +3 상승함 💧",
+      "오늘 텐션 쌉가능. 괜히 설레는 날일 수도 있음 🎉",
+    ];
+
+    const cookieArea = document.getElementById("cookieArea");
+    const fortuneText = document.getElementById("fortuneText");
+    const rerollBtn = document.getElementById("rerollBtn");
+
+    let isOpened = false;
+
+    function getRandomFortune() {
+      const randomIndex = Math.floor(Math.random() * fortunes.length);
+      return fortunes[randomIndex];
+    }
+
+    // 쿠키 클릭 → 처음 한 번만 열기
+    cookieArea.addEventListener("click", () => {
+      if (!isOpened) {
+        fortuneText.textContent = getRandomFortune();
+        cookieArea.classList.add("open");
+        isOpened = true;
+      }
+    });
+
+    // 다시 뽑기 버튼 → 언제든 새 포춘 + 애니메이션 재생
+    rerollBtn.addEventListener("click", () => {
+      fortuneText.textContent = getRandomFortune();
+
+      // 애니메이션 다시 재생 (open 클래스를 reset)
+      cookieArea.classList.remove("open");
+      void cookieArea.offsetWidth; // reflow 강제
+      cookieArea.classList.add("open");
+
+      isOpened = true;
+    });
+  </script>
+</body>
+</html>
