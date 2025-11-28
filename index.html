@@ -272,36 +272,52 @@
     ];
 
     const cookieArea = document.getElementById("cookieArea");
-    const fortuneText = document.getElementById("fortuneText");
-    const rerollBtn = document.getElementById("rerollBtn");
+  const fortuneText = document.getElementById("fortuneText");
+  const rerollBtn = document.getElementById("rerollBtn");
 
-    let isOpened = false;
+  let firstOpen = false; // 첫 오픈 여부 체크
 
-    function getRandomFortune() {
-      const randomIndex = Math.floor(Math.random() * fortunes.length);
-      return fortunes[randomIndex];
-    }
+  // 랜덤 포춘
+  function getRandomFortune() {
+    const randomIndex = Math.floor(Math.random() * fortunes.length);
+    return fortunes[randomIndex];
+  }
 
-    // 쿠키 클릭 → 처음 한 번만 열기
-    cookieArea.addEventListener("click", () => {
-      if (!isOpened) {
-        fortuneText.textContent = getRandomFortune();
-        cookieArea.classList.add("open");
-        isOpened = true;
-      }
-    });
+  // 공통: 쿠키 열리는 애니메이션 재생
+  function openCookieWithAnimation() {
+    // 애니메이션 리셋 위해 닫기
+    cookieArea.classList.remove("open");
 
-    // 다시 뽑기 버튼 → 언제든 새 포춘 + 애니메이션 재생
-    rerollBtn.addEventListener("click", () => {
+    // 닫히는 애니메이션 약간 기다리기
+    setTimeout(() => {
       fortuneText.textContent = getRandomFortune();
-
-      // 애니메이션 다시 재생 (open 클래스를 reset)
-      cookieArea.classList.remove("open");
-      void cookieArea.offsetWidth; // reflow 강제
       cookieArea.classList.add("open");
+    }, 260);
+  }
 
-      isOpened = true;
-    });
-  </script>
+  // ✅ 쿠키 클릭 = 첫 오픈 + 다시 뽑기 둘 다 가능
+  cookieArea.addEventListener("click", () => {
+    if (!firstOpen) {
+      // 첫 오픈
+      fortuneText.textContent = getRandomFortune();
+      cookieArea.classList.add("open");
+      firstOpen = true;
+    } else {
+      // 다시 뽑기
+      openCookieWithAnimation();
+    }
+  });
+
+  // ✅ 다시 뽑기 버튼 = 항상 새 포춘
+  rerollBtn.addEventListener("click", () => {
+    if (!firstOpen) {
+      fortuneText.textContent = getRandomFortune();
+      cookieArea.classList.add("open");
+      firstOpen = true;
+    } else {
+      openCookieWithAnimation();
+    }
+  });
+</script>
 </body>
 </html>
